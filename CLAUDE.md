@@ -160,8 +160,7 @@ you happen to be typing in:
 | anything reaching `cmd.exe` (a `--cmd` string, `shell=True`) | Windows | `--cmd "python C:\...\stub.py"` |
 | `adb` device paths under Git Bash | POSIX, with `MSYS_NO_PATHCONV=1` | see `adb` note below |
 
-Bash heredocs mangle backslashes and non-ASCII: a script containing `\n`, `\\`, `§` or an arrow
-should be written with the editor tool and then run, never pasted into `python - <<'EOF'`.
+Heredocs and backslashes: see Shared Android/Gradle rules at the end.
 
 `adb`: export `MSYS_NO_PATHCONV=1` for device paths, pass `run-as sh -c` as one double-quoted
 string, and md5-check every push and pull.
@@ -208,3 +207,26 @@ is nobody to ask — no reply is possible, the run is unattended, the mode was i
 given — write the findings and stop. Do not edit, do not commit, do not write to memory. Reporting
 an unfixed finding costs a session; an unreviewed edit to this app's sync or scheduling code costs
 data, and the person finds out when something silently does not happen.
+
+<!-- BEGIN shared:android-gradle-rules (generated from the owner's shared rules; edit the source, not this copy) -->
+## Shared Android/Gradle rules
+
+These hold in every Android/Gradle project here; the commands above say how they apply to this one.
+
+- **Never put the build on the left of a pipe** when its exit code is what you are reading.
+  `./gradlew … | tail` reports tail's status, and so does `$?` after it, and so does a background
+  task's own "exit code 0". Redirect and print the code: `> build.log 2>&1; echo "EXIT=$?"`, then
+  `grep` the log: "no visible errors" is not an assertion of success.
+- **Clear `build/test-results` before quoting a test count**, and `build/outputs/androidTest-results`
+  before an instrumented run. Both survive a failed compile, so parsing them hands back the previous
+  run's numbers. Count from the XML, not Gradle's summary (a cached `UP-TO-DATE` test task reports a
+  pass without running anything), and print the newest file's mtime beside the count.
+- **Lint demands real dashes, ellipses and `<plurals>`** the moment text lands in XML: write them that
+  way first, with a quantity string at the call site rather than a formatted count. Fix what lint
+  reports; do not baseline new findings.
+- **XML comments never carry a double hyphen in the body.** Kotlin comments are unaffected.
+- **A script that rewrites a file opens it in binary mode or passes `newline=""`.** Python's text mode
+  on Windows rewrites every line ending, so a three-line edit becomes a whole-file diff.
+- **Scripts with regexes, backslashes or non-ASCII go in a file** (write it with the editor tool, then
+  run it), never into `python - <<'EOF'`: a doubled backslash arrives as one, and `\b` as 0x08.
+<!-- END shared:android-gradle-rules -->
