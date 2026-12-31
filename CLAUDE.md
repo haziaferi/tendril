@@ -5,6 +5,9 @@ desktop companion, and the Kotlin Multiplatform core they both build on. `README
 layout and the one structural rule; `tendril-spec.md` §0 has what the app is for. This file is for
 the things that are true about *working here* and that cost something to rediscover.
 
+**How changes land** (owner, 2026-12-31): every change goes on a branch and reaches `main` through a
+pull request. Never push to `main` directly.
+
 ## Read first
 
 - **`tendril-spec.md` §0 Objectives** before any design decision. Every later section is filtered
