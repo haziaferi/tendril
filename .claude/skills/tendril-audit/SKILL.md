@@ -114,7 +114,11 @@ The time limit (CLAUDE.md, shared rules): the recorded run, 15 tests, took under
 device (`docs/audit-2026-09-22.md`), so 10 minutes covers a whole class with room to spare. Exit 124
 means the limit cut it off, a failure. The instrumentation may still run on the phone then:
 `adb shell am force-stop com.tendril.app.debug` ends it; both APKs stay installed, as after a
-normal run.
+normal run. The tests write into the real debug app and the phone's calendar and clean up only in
+`@After` or `finally`, which a cut-off process never reaches. So after exit 124, open the app once
+(it re-arms its reminders at start; a force-stop may have dropped them), then delete what the
+tests left: the habits "Widget undo probe" and "Rearm test habit", entries whose title starts with
+"Mirror", and the calendar "Tendril instrumented test".
 
 That is what makes a Glance `ActionCallback`, a `ContentResolver` write or an exact alarm provable
 rather than a permanent hypothesis. `Tendril windows` also gained a test source set on 2026-09-23,
