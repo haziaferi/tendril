@@ -1,3 +1,4 @@
+import java.time.Duration
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
@@ -85,6 +86,10 @@ dependencies {
     // reads are stubbed rather than a database being stood up.
     testImplementation("io.mockk:mockk:1.13.13")
 }
+
+// A test that waits forever fails instead of holding the build (CLAUDE.md, shared rules). The task
+// took 27 s on 2027-01-01; 5 minutes leaves room for a cold JVM on a busy machine.
+tasks.withType<Test>().configureEach { timeout = Duration.ofMinutes(5) }
 
 compose.desktop {
     application {

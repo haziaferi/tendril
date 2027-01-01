@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -70,6 +72,9 @@ android {
 // the unit-test task and keeps a cached pass through a schema-only change (2026-09-22 audit: a
 // byte appended to 8.json, `testDebugUnitTest UP-TO-DATE`). Declared here so the task re-runs.
 tasks.withType<Test>().configureEach {
+    // A test that waits forever fails instead of holding the build (CLAUDE.md, shared rules). The
+    // task took 56 s on 2027-01-01; 5 minutes leaves room for a cold JVM on a busy machine.
+    timeout = Duration.ofMinutes(5)
     inputs.dir(rootProject.file("../shared/schemas")).withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
