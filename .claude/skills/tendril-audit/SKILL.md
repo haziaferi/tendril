@@ -106,9 +106,15 @@ versions the Gradle cache does not hold:
 cd "Tendril android" && ./gradlew --offline :app:assembleDebug :app:assembleDebugAndroidTest
 adb install -r -t app/build/outputs/apk/debug/app-debug.apk
 adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w -e class com.tendril.app.<Class> \
+timeout 10m adb shell am instrument -w -e class com.tendril.app.<Class> \
   com.tendril.app.debug.test/androidx.test.runner.AndroidJUnitRunner
 ```
+
+The time limit (CLAUDE.md, shared rules): the recorded run, 15 tests, took under a second on the
+device (`docs/audit-2026-09-22.md`), so 10 minutes covers a whole class with room to spare. Exit 124
+means the limit cut it off, a failure. The instrumentation may still run on the phone then:
+`adb shell am force-stop com.tendril.app.debug` ends it; both APKs stay installed, as after a
+normal run.
 
 That is what makes a Glance `ActionCallback`, a `ContentResolver` write or an exact alarm provable
 rather than a permanent hypothesis. `Tendril windows` also gained a test source set on 2026-09-23,
